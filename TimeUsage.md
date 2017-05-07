@@ -60,10 +60,6 @@ val groups: Map[Int, List[Column]] = columnNames
   .mapValues(_.map(_._2))
 ```
 
-
-
-何故なら、Seq(3, 0, 2)はflattenできないからである。
-
 ここでは、categoryMappingsに当てはまるカラム（columnNames）を抜き出している。
 
 ```scala
