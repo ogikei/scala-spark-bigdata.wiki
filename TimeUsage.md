@@ -60,11 +60,7 @@ val groups: Map[Int, List[Column]] = columnNames
   .mapValues(_.map(_._2))
 ```
 
-```scala
-found   : Int
-required: scala.collection.GenTraversableOnce[?]
-          Seq(Seq(1,2,3), Seq(), Seq(5,6)) flatMap { x => x.size }
-```
+
 
 何故なら、Seq(3, 0, 2)はflattenできないからである。
 
@@ -81,4 +77,11 @@ Seq(Seq(1,2,3), Seq(), Seq(5,6)) flatMap { x => x.size }
 ```
 
 このような場合エラーとなる。
+
+```scala
+found   : Int
+required: scala.collection.GenTraversableOnce[?]
+          Seq(Seq(1,2,3), Seq(), Seq(5,6)) flatMap { x => x.size }
+```
+
 何故なら、Seq(3, 0, 2)はflattenできないからである。
