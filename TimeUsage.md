@@ -61,12 +61,6 @@ val groups: Map[Int, List[Column]] = columnNames
 ```
 
 ```scala
-Seq(Seq(1,2,3), Seq(), Seq(5,6)) flatMap { x => x.size }
-```
-
-このような場合エラーとなる。
-
-```scala
 found   : Int
 required: scala.collection.GenTraversableOnce[?]
           Seq(Seq(1,2,3), Seq(), Seq(5,6)) flatMap { x => x.size }
@@ -79,3 +73,12 @@ required: scala.collection.GenTraversableOnce[?]
 ```scala
 Map[Int,List[org.apache.spark.sql.Column]] = Map(2 -> List(t141555, t100110), 0 -> List(t118010011, t033400, t010101))
 ```
+
+## flatMapの例
+
+```scala
+Seq(Seq(1,2,3), Seq(), Seq(5,6)) flatMap { x => x.size }
+```
+
+このような場合エラーとなる。
+何故なら、Seq(3, 0, 2)はflattenできないからである。
