@@ -1,0 +1,36 @@
+## ::
+
+```scala
+def dfSchema(columnNames: List[String]): StructType =
+  StructType(
+    StructField(columnNames.head, StringType, nullable = false) ::
+      columnNames.tail.map(name => StructField(name, DoubleType, nullable = false))
+  )
+```
+
+```scala
+List(StructField(StringType), StructField(DoubleType)...)
+```
+
+## _*
+
+```scala
+def row(line: List[String]): Row =
+  Row(line.head.toString :: line.tail.map(_.toDouble): _*)
+```
+
+Seqを可変長引数に渡すときに指定する。
+
+## 
+
+```scala
+val categoryMappings = List(
+  List("t01", "t03", "t11", "t1801", "t1803"),
+  List("t05", "t1805"),
+  List("t02", "t04", "t06", "t07", "t08", "t09", "t10", "t12", "t13", "t14", "t15", "t16", "t18")
+).zipWithIndex
+```
+
+```scala
+List[(List[String], Int)] = List((List(t01, t03, t11, t1801, t1803),0), (List(t05, t1805),1), (List(t02, t04, t06, t07, t08, t09, t10, t12, t13, t14, t15, t16, t18),2))
+```
