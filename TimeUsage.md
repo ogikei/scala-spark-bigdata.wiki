@@ -66,7 +66,9 @@ val groups: Map[Int, List[Column]] = columnNames
 Map[Int,List[org.apache.spark.sql.Column]] = Map(2 -> List(t141555, t100110), 0 -> List(t118010011, t033400, t010101))
 ```
 
-## flatMapの例
+## flatMapの注意点
+
+### flattenの型不一致
 
 ```scala
 Seq(Seq(1,2,3), Seq(), Seq(5,6)) flatMap { x => x.size }
@@ -81,3 +83,26 @@ required: scala.collection.GenTraversableOnce[?]
 ```
 
 何故なら、Seq(3, 0, 2)はflattenできないからである。
+
+### Listにタプルを格納する場合の型の注意点
+
+```scala
+scala> List((1,2), None, (5,6))
+res25: List[Product with Serializable] = List((1,2), None, (5,6))
+```
+
+Noneを要素に混ぜるとProduct with Serializableという型になってしまう。
+
+```scala
+scala> List(Some(1,2), None, Some(5,6))
+res27: List[Option[(Int, Int)]] = List(Some((1,2)), None, Some((5,6)))
+```
+
+Someで包んであげることで、型をOption[(Int, Int)]とすることができる。
+
+```scala
+scala> List(Some(1,2), None, Some(5,6)) flatten
+res28: List[(Int, Int)] = List((1,2), (5,6))
+```
+
+更にこれをflattenしてあげると、Noneが削除されてきれいに要素を取り出すことができる。
