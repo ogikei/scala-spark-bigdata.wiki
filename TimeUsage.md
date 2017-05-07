@@ -21,7 +21,7 @@ def row(line: List[String]): Row =
 
 Seqを可変長引数に渡すときに指定する。
 
-## flatMap
+## zipWithIndex
 
 ```scala
 val categoryMappings = List(
@@ -34,6 +34,9 @@ val categoryMappings = List(
 ```scala
 List[(List[String], Int)] = List((List(t01, t03, t11, t1801, t1803),0), (List(t05, t1805),1), (List(t02, t04, t06, t07, t08, t09, t10, t12, t13, t14, t15, t16, t18),2))
 ```
+
+## flatMap
+
 ```scala
 val groups: Map[Int, List[Column]] = columnNames
   .foldLeft(List.empty[(Int, Column)])((acc, name) => {
@@ -41,6 +44,7 @@ val groups: Map[Int, List[Column]] = columnNames
       // Some(index, new Column(name)), Some(index, new Column(name)), ...
       // にしないとflatMapでエラーが出る
       // Optionという箱で包んでいて、flattenによりその箱が無くなるというイメージ
+      // なので、List[(Int, Column)]が返ってくる
       .flatMap {
         case (prefixes, index) if prefixes.exists(name.startsWith) => Some(index, new Column(name))
         case _ => None
@@ -56,7 +60,21 @@ val groups: Map[Int, List[Column]] = columnNames
   .mapValues(_.map(_._2))
 ```
 
-categoryMappingsに当てはまるカラム（columnNames）を抜き出す。
+```scala
+Seq(Seq(1,2,3), Seq(), Seq(5,6)) flatMap { x => x.size }
+```
+
+このような場合エラーとなる。
+
+```scala
+found   : Int
+required: scala.collection.GenTraversableOnce[?]
+          Seq(Seq(1,2,3), Seq(), Seq(5,6)) flatMap { x => x.size }
+```
+
+何故なら、Seq(3, 0, 2)はflattenできないからである。
+
+ここでは、categoryMappingsに当てはまるカラム（columnNames）を抜き出している。
 
 ```scala
 Map[Int,List[org.apache.spark.sql.Column]] = Map(2 -> List(t141555, t100110), 0 -> List(t118010011, t033400, t010101))
