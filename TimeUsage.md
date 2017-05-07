@@ -21,7 +21,7 @@ def row(line: List[String]): Row =
 
 Seqを可変長引数に渡すときに指定する。
 
-## 
+## flatMap
 
 ```scala
 val categoryMappings = List(
