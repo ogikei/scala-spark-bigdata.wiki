@@ -176,3 +176,4 @@ def timeUsageGroupedTyped(summed: Dataset[TimeUsageRow]): Dataset[TimeUsageRow] 
 ```
 
 同じ`row.working`, `row.sex`, `row.age`でグループ化する。
+`(working, sex, age), primaryNeeds, work, other`のようになる。
