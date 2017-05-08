@@ -19,7 +19,7 @@ def row(line: List[String]): Row =
   Row(line.head.toString :: line.tail.map(_.toDouble): _*)
 ```
 
-Seqを可変長引数に渡すときに指定する。
+`Seq`を可変長引数に渡すときに指定する。
 
 ## zipWithIndex
 
@@ -60,7 +60,7 @@ val groups: Map[Int, List[Column]] = columnNames
   .mapValues(_.map(_._2))
 ```
 
-ここでは、categoryMappingsに当てはまるカラム（columnNames）を抜き出している。
+ここでは、`categoryMappings`に当てはまるカラム（`columnNames`）を抜き出している。
 
 ```scala
 Map[Int,List[org.apache.spark.sql.Column]] = Map(2 -> List(t141555, t100110), 0 -> List(t118010011, t033400, t010101))
@@ -82,7 +82,7 @@ required: scala.collection.GenTraversableOnce[?]
           Seq(Seq(1,2,3), Seq(), Seq(5,6)) flatMap { x => x.size }
 ```
 
-何故なら、Seq(3, 0, 2)はflattenできないからである。
+何故なら、`Seq(3, 0, 2)`は`flattenできない`からである。
 
 ### Listにタプルを格納する場合の型の注意点
 
@@ -91,18 +91,65 @@ scala> List((1,2), None, (5,6))
 res25: List[Product with Serializable] = List((1,2), None, (5,6))
 ```
 
-Noneを要素に混ぜるとProduct with Serializableという型になってしまう。
+`None`を要素に混ぜると`Product with Serializable`という型になってしまう。
 
 ```scala
 scala> List(Some(1,2), None, Some(5,6))
 res27: List[Option[(Int, Int)]] = List(Some((1,2)), None, Some((5,6)))
 ```
 
-Someで包んであげることで、型をOption[(Int, Int)]とすることができる。
+`Some`で包んであげることで、型を`Option[(Int, Int)]`とすることができる。
 
 ```scala
 scala> List(Some(1,2), None, Some(5,6)) flatten
 res28: List[(Int, Int)] = List((1,2), (5,6))
 ```
 
-更にこれをflattenしてあげると、Noneが削除されてきれいに要素を取り出すことができる。
+更にこれを`flatten`してあげると、`Noneが削除されて`きれいに要素を取り出すことができる。
+
+## when
+
+```scala
+val workingStatusProjection: Column =
+  when('telfs >= 1.0 && 'telfs < 3.0, "working")
+    .otherwise("not working")
+    .as("working")
+```
+
+`when`にある条件と、それを満たした際の値を指定している。
+また、`as`で新たにカラム名を定義している。
+
+```scala
+val ageProjection: Column =
+  when('teage.between(15.0, 22.0), "young")
+    .when('teage.between(23.0, 55.0), "active")
+    .otherwise("elder")
+    .as("age")
+```
+
+`between`で範囲を指定することも可能。
+
+```scala
+df
+  .select(workingStatusProjection, sexProjection, ageProjection, primaryNeedsProjection, workProjection, otherProjection)
+  .where('telfs <= 4.0) // Discard people who are not in labor force
+```
+
+データフレームの`select`に対し、定義した`Column`を渡してやることで扱うことができる。
+
+## round
+
+```scala
+def timeUsageGrouped(summed: DataFrame): DataFrame = {
+  summed
+    .groupBy('working, 'sex, 'age)
+    .agg(
+      round(avg('primaryNeeds), 1).as("primaryNeeds"),
+      round(avg('work), 1).as("work"),
+      round(avg('other), 1).as("other")
+    )
+    .orderBy('working, 'sex, 'age)
+}
+```
+
+1を指定した場合、小数点1桁までを四捨五入する。
