@@ -153,3 +153,26 @@ def timeUsageGrouped(summed: DataFrame): DataFrame = {
 ```
 
 1を指定した場合、小数点1桁までを四捨五入する。
+
+```scala
+def timeUsageGroupedTyped(summed: Dataset[TimeUsageRow]): Dataset[TimeUsageRow] = {
+  import org.apache.spark.sql.expressions.scalalang.typed.avg
+
+  def round1(d: Double) = (d * 10).round / 10d
+
+  summed
+    .groupByKey(row => (row.working, row.sex, row.age))
+    .agg(
+      avg(_.primaryNeeds),
+      avg(_.work),
+      avg(_.other)
+    )
+    .map {
+      case ((working, sex, age), primaryNeeds, work, other) =>
+        TimeUsageRow(working, sex, age, round1(primaryNeeds), round1(work), round1(other))
+    }
+    .orderBy('working, 'sex, 'age)
+}
+```
+
+同じ`row.working`, `row.sex`, `row.age`でグループ化する。
